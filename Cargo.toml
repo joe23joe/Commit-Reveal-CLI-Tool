@@ -1,0 +1,11 @@
+[package]
+name = "commit_reveal"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+sha2 = "0.10"   # For hashing
+rand = "0.8"    # For generating random salts
+hex = "0.4"     # For converting bytes to hex strings
+clap = { version = "4.6.0", features = ["derive"] }
+
