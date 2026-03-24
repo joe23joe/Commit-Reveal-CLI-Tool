@@ -32,28 +32,15 @@ This pattern is widely used in cryptography and is the base concept behind zero-
 
 Clone the repository:
 ```bash
-git clone <repo-url>
-cd commit_reveal
-```
-
-Add dependencies in Cargo.toml:
-
-```rust
-[dependencies]
-clap = { version = "4.3", features = ["derive"] }
-sha2 = "0.10"
-rand = "0.8"
-hex = "0.4"
+git clone https://github.com/joe23joe/Commit-Reveal-CLI-Tool
+cd Commit-Reveal-CLI-Tool
 ```
 
 Build the project:
 ```bash
 cargo build --release
 ```
-Run the CLI tool:
-```bash
-cargo run -- <command>
-```
+
 
 ## 4. Usage
 
