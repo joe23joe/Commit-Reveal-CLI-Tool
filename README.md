@@ -161,7 +161,7 @@ Checks if the revealed secret + salt matches the stored hash.
 - Benefit: Maintains stateless design, keeps verification secure, and demonstrates the fundamental concept of commit-reveal clearly.
 
 ## 7. Future Improvements
-1. Allows multiple simultaneous commitments to be tracked in a `HashMap`
+1. Allows multiple simultaneous commitments to be tracked in a `HashMap` (Done ✅)
 2. Improve salt generation for stronger randomness (e.g., 32 bytes).
 3. Extend to Merkle tree commitments for multiple secret verification.
 4. Introduce finite fields and elliptic curve operations.
