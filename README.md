@@ -33,19 +33,15 @@ This pattern is widely used in cryptography and is the base concept behind zero-
 
 Clone the repository:
 ```bash
-git clone <repo-url>
-cd commit_reveal
+git clone https://github.com/joe23joe/Commit-Reveal-CLI-Tool
+cd Commit-Reveal-CLI-Tool
 ```
-
 
 Build the project:
 ```bash
 cargo build --release
 ```
-Run the CLI tool:
-```bash
-cargo run -- <command>
-```
+
 
 ## 4. Usage
 
