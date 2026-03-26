@@ -1,7 +1,6 @@
 # Commit-Reveal CLI Tool
 
-A simple Rust command-line tool implementing the commit-reveal scheme, useful for understanding the foundations of zero-knowledge proofs. Users can commit to a secret and later reveal it to verify the commitment without exposing the secret prematurely.
-
+A simple Rust command-line tool implementing the commit-reveal scheme, useful for understanding the foundations of zero-knowledge proofs. Users can commit multiple secrets, each with a unique ID, and later reveal them to verify the commitments without exposing the secrets.
 
 ## Table of Contents
    1. [Overview](#1-Overview)
@@ -10,14 +9,15 @@ A simple Rust command-line tool implementing the commit-reveal scheme, useful fo
    4. [Usage](#4-Usage)
    5. [Code Structure](#5-Code-Structure)
    6. [Design Decisions](#6-Design-Decisions)
-   7. [Future Improvements](#6-Future-Improvements)
+   7. [Future Improvements](#7-Future-Improvements)
 
 ## 1. Overview
 
 The tool allows users to:
 
-1. Commit to a secret string using a random salt and SHA256 hashing.
-2. Reveal the secret and salt later to verify the commitment.
+1. Commit multiple secret strings, each generating a unique ID, random salt, and SHA256 hash.
+2. Store commitments persistently in a JSON file.
+3. Reveal secret and salt using its ID and verify against the stored commitment.
 
 This pattern is widely used in cryptography and is the base concept behind zero-knowledge proofs.
 
@@ -26,7 +26,8 @@ This pattern is widely used in cryptography and is the base concept behind zero-
 1. Simple CLI interface with commit and reveal commands using clap.
 2. Generates random salt for each commitment to prevent predictability.
 3. Uses SHA256 hashing for commitments.
-4. Verifies the secret against the original commitment.
+4. Stores multiple commitments in a JSON file with unique UUIDs.
+5. Verifies the secret against the original commitment using the stored ID.
 
 ## 3. Installation
 
@@ -36,15 +37,6 @@ git clone <repo-url>
 cd commit_reveal
 ```
 
-Add dependencies in Cargo.toml:
-
-```rust
-[dependencies]
-clap = { version = "4.3", features = ["derive"] }
-sha2 = "0.10"
-rand = "0.8"
-hex = "0.4"
-```
 
 Build the project:
 ```bash
@@ -65,9 +57,12 @@ cargo run -- commit
 ```
 1. Prompts the user to enter a secret.
 2. Generates a random salt and computes a SHA256 hash of (secret + salt).
-3. Outputs:
+3. Assigns a unique UUID to the commitment.
+4. Stores the commitment hash in `commitments.json`.
+5. Outputs:
     - Salt (hex format) – save this!
-    - Commitment hash (hex format) – save this!
+    - Unique ID (UUID) – save this!
+    - Commitment hash (hex format) – for reference!
 
 ### 2. Reveal
 ```bash
@@ -75,11 +70,13 @@ cargo run -- reveal
 ```
 
 1. Prompts the user to enter the secret and salt used during commitment.
-2. Asks for the original commitment hash.
-3. Verifies whether the combination of secret + salt matches the original commitment.
-4. Output:
+2. Asks for the unique ID of the commitment.
+3. Retrieves the stored hash from `commitments.json`.
+4. Verifies whether the combination of secret + salt matches the stored commitment.
+5. Output:
     - ✅ Correct secret and salt
     - ❌ Incorrect secret or salt
+    - If ID not found: ID does not exist in the system
 
 ## 5. Code Structure
 
@@ -88,10 +85,11 @@ cargo run -- reveal
 Uses `clap` for command parsing:
 
 ```rust
-Commands::Commit => commit(),
-Commands::Reveal => reveal(),
+Commands::Commit => commit(&mut commitments),
+Commands::Reveal => reveal(&mut commitments),
 ```
-Functions `commit()` and `reveal()` handle user input and call `Commitment` methods.
+Loads and saves commitments from/to `commitments.json` using `serde_json`.
+Functions `commit()` and `reveal()` handle user input, generate UUIDs, and call `Commitment` methods.
 
 ### 2. Commitment Struct (lib.rs)
 
@@ -113,9 +111,9 @@ get_hash_hex() -> String
 ```
 Returns commitment hash as a hex string.
 ```rust
-verify(secret_bytes: &[u8], salt_bytes: &[u8], revealed_hash: &str) -> bool
+verify(stored_hash: &String, secret_bytes: &[u8], salt_bytes: &[u8]) -> bool
 ```
-Checks if the revealed secret + salt matches the commitment hash.
+Checks if the revealed secret + salt matches the stored hash.
 
 ## 6. Design Decisions
 
@@ -138,30 +136,33 @@ Checks if the revealed secret + salt matches the commitment hash.
 - Implementation Details:
     - Secrets are converted to bytes using `.as_bytes()`.
     - Salts are generated as raw byte arrays (`[0u8; 16]`) and also stored in hex for display.
-    - During verification, user-provided hex strings (for salt and commitment hash) are decoded back into bytes before recomputing the hash.
+    - During verification, user-provided hex strings (for salt) are decoded back into bytes before recomputing the hash.
 - Benefit:
     - This approach ensures consistency between commit and reveal, keeps the CLI interface user-friendly, and maintains cryptographic correctness.
+
 ### 4. Hexadecimal Encoding
 - Both salt and hash are displayed in hex format.
 - Reasoning:
     - Human-readable and easy to store/transfer.
     - Simplifies input during the reveal phase.
     - Compatible with external systems that expect hex strings.
-### 5. User-Managed Storage of Commitments
-- Reason: For simplicity, the program does not store commitments internally.
-- Benefit: Reduces complexity while keeping the tool stateless; users retain control of their own commitment and salt.
+
+### 5. Persistent Storage with JSON and UUIDs
+- Reason: To support multiple commitments, uses a JSON file (`commitments.json`) to store hashes keyed by UUIDs.
+- Implementation: Uses `serde_json` for serialization and `uuid` for unique IDs.
+- Benefit: Allows stateless operation across sessions while keeping the tool simple; users manage their IDs and salts externally.
+
 ### 6. Command-Line Interface (CLI) Using Clap
 - Reason: `clap` provides a clean, maintainable way to define multiple commands (`commit` and `reveal`).
 - Benefit: Improves usability and makes it easy to extend with additional commands in the future.
 
 ### 7. Verification Logic
-- Reason: Instead of storing the commitment internally, the program recomputes the hash from the provided secret and salt and compares it with the user-provided hash.
+- Reason: Retrieves the stored hash by ID and recomputes the hash from provided secret and salt for comparison.
 - Benefit: Maintains stateless design, keeps verification secure, and demonstrates the fundamental concept of commit-reveal clearly.
 
 ## 7. Future Improvements
-
-1. Allow multiple commitments stored in memory (`HashMap`).
-2. Improve salt generation for stronger randomness (e.g., `32 bytes`).
+1. Allows multiple simultaneous commitments to be tracked in a `HashMap`
+2. Improve salt generation for stronger randomness (e.g., 32 bytes).
 3. Extend to Merkle tree commitments for multiple secret verification.
 4. Introduce finite fields and elliptic curve operations.
 5. Add polynomial commitments to commit multiple secrets as coefficients.

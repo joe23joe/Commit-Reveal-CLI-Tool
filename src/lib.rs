@@ -45,9 +45,9 @@ impl Commitment {
         hex::encode(&self.hash)
     }
 
-    pub fn verify(secret_bytes: &[u8], salt_bytes: &[u8], revealed_hash: &str) -> bool{
+    pub fn verify(stored_hash: &String, secret_bytes: &[u8], salt_bytes: &[u8]) -> bool{
         let recomputed_hash  = Self::generate_hash(secret_bytes, salt_bytes);
 
-        hex::encode(recomputed_hash) == revealed_hash
+        hex::encode(&recomputed_hash) == *stored_hash
     }
 }
