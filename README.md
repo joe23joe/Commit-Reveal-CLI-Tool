@@ -159,8 +159,4 @@ Checks if the revealed secret + salt matches the stored hash.
 ## 7. Future Improvements
 1. Allow multiple simultaneous commitments to be tracked in a `HashMap` (Done✅)
 2. Improve salt generation for stronger randomness (e.g., 32 bytes) (Done✅)
-3. Extend to Merkle tree commitments for multiple secret verification.
-4. Introduce finite fields and elliptic curve operations.
-5. Add polynomial commitments to commit multiple secrets as coefficients.
-6. Integrate a smart contract to store and verify commitments on-chain.
-7. Explore threshold cryptography / multi-party computation (MPC) for joint commitments or proofs in collaborative scenarios.
+3. Integrate a smart contract to store and verify commitments on-chain.
