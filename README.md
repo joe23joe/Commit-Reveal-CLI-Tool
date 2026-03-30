@@ -119,7 +119,7 @@ Checks if the revealed secret + salt matches the stored hash.
 
 ### 2. Random Salt Generation
 - Reason: A random salt prevents attackers from guessing or precomputing commitment hashes.
-- Implementation: 16-byte salt generated via `rand::thread_rng()`.
+- Implementation: 32-byte salt generated via `rand::thread_rng()`.
 - Benefit: Strengthens security by ensuring each commitment is unique, even for identical secrets.
 
 ### 3. Bytes and Hex Conversions
@@ -131,7 +131,7 @@ Checks if the revealed secret + salt matches the stored hash.
     - Hexadecimal encoding (`hex::encode`) converts the byte arrays into a readable, portable string format that users can save and input later during the reveal phase.
 - Implementation Details:
     - Secrets are converted to bytes using `.as_bytes()`.
-    - Salts are generated as raw byte arrays (`[0u8; 16]`) and also stored in hex for display.
+    - Salts are generated as raw byte arrays (`[0u8; 32]`) and also stored in hex for display.
     - During verification, user-provided hex strings (for salt) are decoded back into bytes before recomputing the hash.
 - Benefit:
     - This approach ensures consistency between commit and reveal, keeps the CLI interface user-friendly, and maintains cryptographic correctness.
@@ -157,8 +157,8 @@ Checks if the revealed secret + salt matches the stored hash.
 - Benefit: Maintains stateless design, keeps verification secure, and demonstrates the fundamental concept of commit-reveal clearly.
 
 ## 7. Future Improvements
-1. Allows multiple simultaneous commitments to be tracked in a `HashMap` (Done ✅)
-2. Improve salt generation for stronger randomness (e.g., 32 bytes).
+1. Allow multiple simultaneous commitments to be tracked in a `HashMap` (Done✅)
+2. Improve salt generation for stronger randomness (e.g., 32 bytes) (Done✅)
 3. Extend to Merkle tree commitments for multiple secret verification.
 4. Introduce finite fields and elliptic curve operations.
 5. Add polynomial commitments to commit multiple secrets as coefficients.

@@ -15,7 +15,7 @@ impl Commitment {
         let secret_bytes = secret.as_bytes();
 
         // Generating salt to ensure the unpredictability in the commitment scheme
-        let mut salt_bytes = [0u8; 16];
+        let mut salt_bytes = [0u8; 32];
         rand::thread_rng().fill(&mut salt_bytes);
 
         // Generating the hash

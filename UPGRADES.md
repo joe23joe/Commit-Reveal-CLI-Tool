@@ -83,4 +83,72 @@ This upgrade implements the first future improvement from the original README ("
 
 ### Security Notes
 - UUIDs are generated securely using `uuid::Uuid::new_v4()`.
-- Salt generation remains 16 bytes; consider upgrading to 32 bytes in future versions.
+- Salt generation is 16 bytes; future versions will consider upgrading to 32 bytes for enhanced security.
+
+---
+
+## Version 0.1.2 - Enhanced Salt Randomness
+
+### Overview
+The tool has been upgraded to use increased salt size for stronger randomness and enhanced security against precomputation attacks. The salt size has been increased from 16 bytes to 32 bytes.
+
+### Key Changes
+
+#### 1. Salt Size Increase
+- **Previous Implementation**: 16-byte salt (`[0u8; 16]`)
+- **Updated Implementation**: 32-byte salt (`[0u8; 32]`)
+- **Benefits**: 
+  - Enhanced security against brute-force and rainbow table attacks
+  - Increased entropy reduces likelihood of collisions
+  - Aligns with industry best practices for cryptographic salt sizes
+
+#### 2. Code Changes
+
+##### lib.rs Updates
+```rust
+// Before:
+let mut salt_bytes = [0u8; 16];
+
+// After:
+let mut salt_bytes = [0u8; 32];
+```
+
+#### 3. User Impact
+
+##### Updated Outputs
+- Salt hex strings are now longer (32 bytes = 64 hex characters instead of 32 hex characters)
+- Salt input during reveal command now expects longer hex strings
+- All other functionality remains unchanged
+
+##### Backward Compatibility
+- **Breaking Change**: Commitments created with version 0.1.1 (16-byte salt) cannot be verified with version 0.1.2 due to the salt size mismatch.
+- Users with existing commitments should keep their `commitments.json` files separate or test before upgrading.
+- Newly created commitments from v0.1.2 will not be compatible with v0.1.1.
+
+#### 4. Security Improvements
+
+##### Increased Entropy
+- 32-byte salt provides 256 bits of entropy instead of 128 bits
+- Stronger resistance to brute-force attacks
+- Enhanced protection against dictionary-based attacks
+
+##### Cryptographic Best Practices
+- 32-byte salts are recommended by NIST for password hashing and similar cryptographic operations
+- Provides margin for future security requirements
+
+#### 5. Performance Considerations
+- Minimal performance impact (negligible increase in randomness generation and hashing time)
+- Slightly larger hex strings for storage and transmission
+- JSON file size increase is proportional to number of commitments
+
+### Testing Recommendations
+- Verify that new commitments generate 64-character hex salt strings
+- Test reveal functionality with new 32-byte salts
+- Confirm that old commitments from v0.1.1 cannot be verified (expected behavior)
+- Validate salt randomness distribution across multiple commits
+
+### Migration Notes
+- If upgrading from v0.1.1, backup your `commitments.json` file before updating
+- Old commitments will fail verification with the new version
+- Consider creating fresh commitments with the updated version
+- Document the version used when creating commitments for audit trails
